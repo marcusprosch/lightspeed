@@ -1,0 +1,24 @@
+{
+  "name": "lightspeed-mcp",
+  "version": "0.0.1",
+  "private": true,
+  "description": "MCP server for Lightspeed Restaurant K-Series, hosted on Cloudflare Workers.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "agents": "^0.0.80",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250415.0",
+    "typescript": "^5.5.4",
+    "wrangler": "^3.114.0"
+  }
+}

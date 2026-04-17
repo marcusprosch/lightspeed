@@ -1,0 +1,87 @@
+name = "lightspeed-mcp"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Default (unused in deploys – we always deploy with --env staging or --env production).
+# Kept minimal so `wrangler dev` still works locally.
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "MCP_AGENT"
+class_name = "LightspeedMcpAgent"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LightspeedMcpAgent"]
+
+# ---------------------------------------------------------------------------
+# Staging: talks to Lightspeed Trial (api.trial.lsk.lightspeed.app)
+# ---------------------------------------------------------------------------
+[env.staging]
+name = "lightspeed-mcp-staging"
+workers_dev = false
+
+[env.staging.vars]
+LIGHTSPEED_ENV = "trial"
+LIGHTSPEED_BASE_URL = "https://api.trial.lsk.lightspeed.app"
+LIGHTSPEED_OAUTH_BASE_URL = "https://api.trial.lsk.lightspeed.app"
+
+[[env.staging.routes]]
+pattern = "mcp-staging.isopi.bio"
+custom_domain = true
+
+[[env.staging.kv_namespaces]]
+binding = "TOKENS"
+# Create with: wrangler kv namespace create TOKENS --env staging
+id = "REPLACE_WITH_STAGING_KV_ID"
+
+[[env.staging.durable_objects.bindings]]
+name = "MCP_AGENT"
+class_name = "LightspeedMcpAgent"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["LightspeedMcpAgent"]
+
+# ---------------------------------------------------------------------------
+# Production: talks to Lightspeed Prod (api.lsk.lightspeed.app)
+# ---------------------------------------------------------------------------
+[env.production]
+name = "lightspeed-mcp"
+workers_dev = false
+
+[env.production.vars]
+LIGHTSPEED_ENV = "production"
+LIGHTSPEED_BASE_URL = "https://api.lsk.lightspeed.app"
+LIGHTSPEED_OAUTH_BASE_URL = "https://api.lsk.lightspeed.app"
+
+[[env.production.routes]]
+pattern = "mcp.isopi.bio"
+custom_domain = true
+
+[[env.production.kv_namespaces]]
+binding = "TOKENS"
+# Create with: wrangler kv namespace create TOKENS --env production
+id = "REPLACE_WITH_PRODUCTION_KV_ID"
+
+[[env.production.durable_objects.bindings]]
+name = "MCP_AGENT"
+class_name = "LightspeedMcpAgent"
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["LightspeedMcpAgent"]
+
+# ---------------------------------------------------------------------------
+# Secrets (set via `wrangler secret put <NAME> --env <staging|production>`):
+#
+#   MCP_BEARER_TOKEN            shared secret required in Authorization: Bearer
+#   LIGHTSPEED_CLIENT_ID        OAuth client id issued by Lightspeed
+#   LIGHTSPEED_CLIENT_SECRET    OAuth client secret
+#   LIGHTSPEED_LALA_REFRESH     long-lived refresh token for business LALA
+#   LIGHTSPEED_ISOPI_REFRESH    long-lived refresh token for business ISOPI
+#
+# For local dev put the same keys into .dev.vars (gitignored).
+# ---------------------------------------------------------------------------
